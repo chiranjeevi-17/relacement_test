@@ -1,0 +1,39 @@
+pipeline {
+    agent any
+
+    environment {
+        SONAR_PROJECT_KEY = 'relacement_test'
+        SONAR_PROJECT_NAME = 'relacement_test'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/chiranjeevi-17/relacement_test.git'
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                bat 'mvn clean test'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat "mvn sonar:sonar -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName=${SONAR_PROJECT_NAME}"
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build, Test, and SonarQube Analysis succeeded!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the console output for errors.'
+        }
+    }
+}
