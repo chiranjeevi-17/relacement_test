@@ -1,9 +1,8 @@
 pipeline {
     agent any
 
-    environment {
-        SONAR_PROJECT_KEY = 'relacement_test'
-        SONAR_PROJECT_NAME = 'relacement_test'
+    tools {
+        maven 'Maven'
     }
 
     stages {
@@ -15,25 +14,20 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                bat 'mvn clean test'
+                dir('relacement_test') {
+                    bat 'mvn clean test'
+                }
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                    bat "mvn sonar:sonar -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName=${SONAR_PROJECT_NAME}"
+                    dir('relacement_test') {
+                        bat 'mvn sonar:sonar'
+                    }
                 }
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'Build, Test, and SonarQube Analysis succeeded!'
-        }
-        failure {
-            echo 'Pipeline failed. Check the console output for errors.'
         }
     }
 }
