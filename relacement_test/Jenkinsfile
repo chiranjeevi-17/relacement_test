@@ -24,7 +24,7 @@ pipeline {
             steps {
                 withSonarQubeEnv('SonarQube') {
                     dir('relacement_test') {
-                        bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
+                        bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=relacement_test -Dsonar.projectName=relacement_test'
                     }
                 }
             }
